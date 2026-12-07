@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveRelic Tour Teaser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Libre+Franklin:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Titan+One&family=Yellowtail&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f6f4ee; --panel:#fbfaf6; --ink:#111; --muted:#6b6a64; --line:#dcd9cf; --red:#d7261e; --gold:#D4AF37; --gold2:#A8841F;
+  --display:'Big Shoulders Display',Impact,sans-serif; --body:'Libre Franklin',Arial,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace; }
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; background:#e9e6dd; overflow:hidden; }
+body { display:flex; align-items:center; justify-content:center; font-family:var(--body); color:var(--ink); }
+#stage { flex:none; width:1280px; height:800px; position:relative; transform-origin:center; background:var(--bg); border-radius:22px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.18); border:1px solid #d3cfc3; }
+
+.top { position:absolute; inset:0 0 auto 0; height:76px; display:flex; align-items:center; justify-content:space-between; padding:0 26px; background:#111; z-index:3; }
+.logo { display:flex; flex-direction:column; line-height:1; padding-top:2px; }
+.logo .lv { font-family:'Titan One',sans-serif; font-size:34px; color:#fff; text-shadow:2px 2px 0 #5a5a5a; letter-spacing:.01em; }
+.logo .relic { font-family:'Yellowtail',cursive; font-size:28px; color:var(--gold); margin:-11px 0 0 26px; }
+.top-right { font-family:var(--mono); font-size:12px; color:#b9b6ab; display:flex; gap:22px; align-items:center; }
+.live { color:var(--red); font-weight:600; display:flex; align-items:center; gap:6px; }
+.live::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--red); animation:blink 1.2s infinite; }
+@keyframes blink { 50% { opacity:.25; } }
+
+.side { position:absolute; left:0; top:76px; bottom:118px; width:210px; border-right:1px solid var(--line); background:var(--panel); padding:18px 16px; z-index:3; }
+.side h4 { margin:0 0 12px; font:600 11px var(--mono); color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+.city-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; font-weight:600; border-bottom:1px dashed #e6e3da; transition:color .3s; }
+.city-row small { font:400 11px var(--mono); color:var(--muted); }
+.city-row .dot { width:10px; height:10px; border-radius:50%; border:1.5px solid #aaa69a; transition:all .4s; }
+.city-row.found .dot { background:#000; border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.25); }
+.city-row.flash { color:var(--red); }
+
+canvas { position:absolute; left:210px; top:76px; z-index:1; }
+
+.counter { position:absolute; right:26px; top:94px; z-index:3; text-align:right; }
+.counter .lbl { font:600 11px var(--mono); color:var(--muted); letter-spacing:.08em; }
+.counter .big { font-family:var(--display); font-weight:900; font-size:72px; line-height:.9; }
+.counter .big b { color:var(--red); }
+.counter .reg { font:400 12px var(--mono); color:var(--muted); margin-top:6px; }
+
+.log { position:absolute; left:226px; bottom:132px; width:560px; z-index:3; background:rgba(251,250,246,.92); border:1px solid var(--line); border-radius:12px; padding:10px 14px; font:400 12.5px/1.7 var(--mono); }
+.log .row { display:flex; gap:12px; white-space:nowrap; overflow:hidden; }
+.log .tag { min-width:74px; font-weight:600; }
+.log .cursor { display:inline-block; width:7px; height:13px; background:var(--ink); vertical-align:-2px; animation:blink 1s infinite; }
+
+.toast { position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%) scale(.8); opacity:0; background:#000; color:#fff; border-radius:16px; padding:18px 26px 16px; text-align:center; box-shadow:0 0 0 3px var(--gold), 0 20px 50px rgba(0,0,0,.35); transition:opacity .35s, transform .35s cubic-bezier(.2,1.4,.4,1); pointer-events:none; }
+.toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+.toast .k { font:600 11px var(--mono); letter-spacing:.14em; color:var(--gold); }
+.toast .c { font-family:var(--display); font-weight:900; font-size:46px; line-height:1; text-transform:uppercase; margin-top:4px; }
+.toast .m { font-family:'Yellowtail',cursive; color:var(--gold); font-size:26px; transform:rotate(-3deg); margin-top:2px; }
+
+.strip { position:absolute; left:0; right:0; bottom:0; height:118px; border-top:1px solid var(--line); background:var(--panel); z-index:3; overflow:hidden; }
+.strip-head { display:flex; justify-content:space-between; padding:10px 24px 0; font:600 11px var(--mono); color:var(--muted); letter-spacing:.08em; }
+.belt { position:absolute; left:0; top:34px; display:flex; gap:12px; will-change:transform; }
+.mini { width:52px; height:70px; border-radius:6px; background:#efefec; border:1px solid #cfcfca; padding:4px; flex:none; display:flex; flex-direction:column; gap:3px; }
+.mini .ph { flex:1; border-radius:3px; background:var(--c); display:flex; align-items:flex-end; justify-content:flex-end; padding:2px 3px; font:800 9px var(--display); color:#fff; }
+.mini .lb { background:#fff; border-radius:2px; font:900 8px var(--display); text-transform:uppercase; padding:1px 3px; white-space:nowrap; overflow:hidden; }
+.mini.base .ph { background:#fff; border:1px solid #bbb; color:#000; }
+.mini.one .ph { background:#000; box-shadow:inset 0 0 0 2px var(--gold); color:var(--gold); }
+
+.tagline { position:absolute; right:26px; bottom:134px; z-index:3; text-align:right; font-family:var(--display); font-weight:900; font-size:30px; line-height:.95; text-transform:uppercase; }
+.tagline span { color:var(--red); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top">
+    <div class="logo" aria-label="LiveRelic"><span class="lv">Live</span><span class="relic">Relic</span></div>
+    <div class="top-right"><span>TOUR 01 · 10 CITIES</span><span>REGISTRY v1</span><span class="live">LIVE</span></div>
+  </div>
+  <aside class="side"><h4>Tour stops</h4><div id="cities"></div></aside>
+  <canvas id="c"></canvas>
+  <div class="counter"><div class="lbl">SIGNED 1/1s FOUND</div><div class="big"><b id="found">0</b> / 10</div><div class="reg"><span id="reg">0</span> cards registered</div></div>
+  <div class="log" id="log"></div>
+  <div class="tagline">One tour. Every city.<br><span>One collection.</span></div>
+  <div class="toast" id="toast"><div class="k">1/1 FOUND</div><div class="c" id="toastCity">Chicago</div><div class="m">signed by the artist</div></div>
+  <div class="strip"><div class="strip-head"><span>PACKS OPENED → CARDS REGISTERED</span><span>EVERY CARD HAS A RECORD</span></div><div class="belt" id="belt"></div></div>
+</div>
+
+<script>
+// ---------- setup ----------
+const W = 1070, H = 606;               // canvas area inside the stage
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+ctx.scale(DPR, DPR);
+
+if (window !== window.top) { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; document.getElementById('stage').style.boxShadow = 'none'; }
+function fit() { const s = Math.min(innerWidth / 1300, innerHeight / 820); document.getElementById('stage').style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+const VERS = [ // color, weight, label
+  { c:'#ffffff', w:62, n:'BASE' }, { c:'#2952CC', w:18, n:'/100' }, { c:'#1F8A5B', w:10, n:'/50' },
+  { c:'#E8731C', w:5, n:'/10' }, { c:'#D7261E', w:3, n:'/5' } ];
+const pickVer = () => { let r = Math.random() * 98; for (const v of VERS) { if ((r -= v.w) < 0) return v; } return VERS[0]; };
+
+const CX = W * 0.47, CY = H * 0.41;
+const CITY_NAMES = ['Los Angeles','San Diego','Phoenix','Dallas','Houston','San Antonio','Chicago','Atlanta','Miami','New York'];
+const cities = CITY_NAMES.map((name, i) => {
+  const a = -Math.PI / 2 + i / CITY_NAMES.length * Math.PI * 2 + (i % 2 ? .12 : -.08);
+  const rx = 360 + (i % 3) * 18, ry = 196 + (i % 2) * 18;
+  let bx = CX + Math.cos(a) * rx, by = CY + Math.sin(a) * ry; if (bx > W - 340 && by < 200) by = 200;
+  return { name, i, bx, by, x: 0, y: 0, ph: Math.random() * 6, found: false, flash: 0 };
+});
+
+// fans: small dots orbiting their city
+const fans = [];
+cities.forEach(c => { for (let k = 0; k < 46; k++) fans.push({ c, a: Math.random() * 6.28, r: 26 + Math.random() * 70, s: (Math.random() - .5) * .25, z: Math.random() }); });
+// extra drifting dust
+const dust = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, r: Math.random() * 1.6 + .4 }));
+// faint city-to-city links
+const links = [];
+cities.forEach((a, i) => { links.push([a, cities[(i + 1) % 10]]); links.push([a, cities[(i + 3) % 10]]); });
+
+// ---------- side list ----------
+const list = document.getElementById('cities');
+cities.forEach((c, i) => { const r = document.createElement('div'); r.className = 'city-row'; r.innerHTML = `<span>${c.name}<br><small>NIGHT ${String(i + 1).padStart(2, '0')}</small></span><i class="dot"></i>`; list.appendChild(r); c.row = r; });
+
+// ---------- pulses (comets) ----------
+const pulses = [];
+function addPulse(from, to, color, speed, onArrive) { pulses.push({ from, to, color, t: 0, sp: speed, bend: (Math.random() - .5) * 120, onArrive }); }
+function pt(p, t) { // quadratic bezier between moving endpoints
+  const ax = p.from.x, ay = p.from.y, bx = p.to.x, by = p.to.y;
+  const mx = (ax + bx) / 2 + (by - ay) / 400 * p.bend, my = (ay + by) / 2 - (bx - ax) / 400 * p.bend;
+  const u = 1 - t; return [u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by];
+}
+const hub = { x: CX, y: CY };
+
+// ---------- log ----------
+const logEl = document.getElementById('log'); const logLines = [];
+const TAGC = { PACK: '#2952CC', TRADE: '#1F8A5B', '1/1': '#D7261E', SELLOUT: '#E8731C' };
+function log(tag, text) {
+  logLines.forEach(l => l.shown = l.text.length); logLines.push({ tag, text, shown: 0 }); if (logLines.length > 4) logLines.shift();
+}
+function renderLog() {
+  logEl.innerHTML = logLines.map((l, i) => {
+    const last = i === logLines.length - 1; const t = l.text.slice(0, Math.floor(l.shown));
+    return `<div class="row"><span class="tag" style="color:${TAGC[l.tag]}">${l.tag}</span><span>${t}${last ? '<i class="cursor"></i>' : ''}</span></div>`;
+  }).join('');
+}
+
+// ---------- belt ----------
+const belt = document.getElementById('belt'); let beltX = 0;
+function makeMini(ver, city, one) {
+  const d = document.createElement('div'); const n = one ? '1/1' : ver.n === 'BASE' ? '' : String(1 + Math.floor(Math.random() * parseInt(ver.n.slice(1)))).padStart(2, '0') + ver.n;
+  d.className = 'mini' + (one ? ' one' : ver.n === 'BASE' ? ' base' : ''); d.style.setProperty('--c', ver.c);
+  d.innerHTML = `<div class="ph">${n}</div><div class="lb">${city.name}</div>`; return d;
+}
+for (let k = 0; k < 24; k++) belt.appendChild(makeMini(pickVer(), cities[k % 10], false));
+
+// ---------- state + timeline ----------
+let found = 0, reg = 0, T = 0, nextPack = 0, nextTrade = .6;
+const LOOP = 48; const order = [6, 2, 9, 0, 4, 7, 1, 8, 3, 5];
+const findTimes = order.map((_, k) => 3 + k * 4.2);
+let fi = 0;
+const toast = document.getElementById('toast'); let toastT = 0;
+
+function findOne(city) {
+  // a gold comet from city into registry, then confirm
+  addPulse(city, hub, '#D4AF37', .38, () => {
+    city.found = true; city.flash = 1; found++; document.getElementById('found').textContent = found;
+    city.row.classList.add('found', 'flash'); setTimeout(() => city.row.classList.remove('flash'), 1200);
+    document.getElementById('toastCity').textContent = city.name; toast.classList.add('show'); toastT = 2.6;
+    log('1/1', `${city.name.toUpperCase()} · signed 1/1 registered · verified ✓`);
+    const m = makeMini(VERS[0], city, true); belt.appendChild(m);
+  });
+}
+function reset() {
+  found = 0; document.getElementById('found').textContent = 0; fi = 0;
+  cities.forEach(c => { c.found = false; c.row.classList.remove('found'); });
+  log('SELLOUT', 'Tour complete · completion cards unlocked');
+}
+
+// ---------- draw ----------
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+
+  // timeline
+  if (fi < order.length && T >= findTimes[fi]) { findOne(cities[order[fi]]); fi++; }
+  if (T >= LOOP) { T = 0; reset(); }
+  if ((nextPack -= dt) <= 0) {
+    nextPack = .45 + Math.random() * .4;
+    const c = cities[Math.floor(Math.random() * 10)], v = pickVer();
+    addPulse(c, hub, v.c === '#ffffff' ? '#9b988d' : v.c, .32 + Math.random() * .15, () => {
+      reg++; if (v.n !== 'BASE' && Math.random() < .7) log('PACK', `${c.name} · ${String(1 + Math.floor(Math.random() * parseInt(v.n.slice(1)))).padStart(2, '0')}${v.n} registered`);
+      if (Math.random() < .35) belt.appendChild(makeMini(v, c, false));
+    });
+  }
+  if ((nextTrade -= dt) <= 0) {
+    nextTrade = 1.8 + Math.random() * 1.2;
+    const a = cities[Math.floor(Math.random() * 10)]; let b = cities[Math.floor(Math.random() * 10)]; if (b === a) b = cities[(a.i + 4) % 10];
+    const v = VERS[1 + Math.floor(Math.random() * 4)];
+    addPulse(a, b, v.c, .26 + Math.random() * .08, () => { log('TRADE', `${a.name} ⇄ ${b.name} · ${v.n} for ${VERS[1 + Math.floor(Math.random() * 4)].n}`); });
+  }
+
+  // positions
+  cities.forEach(c => { c.x = c.bx + Math.sin(T * .5 + c.ph) * 8; c.y = c.by + Math.cos(T * .4 + c.ph * 1.3) * 6; c.flash = Math.max(0, c.flash - dt * .6); });
+  hub.x = CX + Math.sin(T * .3) * 4; hub.y = CY + Math.cos(T * .25) * 3;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // hub glow
+  let g = ctx.createRadialGradient(hub.x, hub.y, 0, hub.x, hub.y, 190);
+  g.addColorStop(0, 'rgba(215,38,30,.28)'); g.addColorStop(1, 'rgba(215,38,30,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // dust
+  ctx.fillStyle = 'rgba(60,58,50,.28)';
+  dust.forEach(d => { d.x = (d.x + d.vx * dt + W) % W; d.y = (d.y + d.vy * dt + H) % H; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.28); ctx.fill(); });
+
+  // links
+  ctx.lineWidth = 1;
+  links.forEach(([a, b]) => { ctx.strokeStyle = 'rgba(80,78,70,.12)'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
+  cities.forEach(c => { ctx.strokeStyle = c.found ? 'rgba(212,175,55,.5)' : 'rgba(80,78,70,.18)'; ctx.lineWidth = c.found ? 1.6 : 1; ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(hub.x, hub.y); ctx.stroke(); });
+
+  // fans (hair lines + dots)
+  fans.forEach(f => {
+    f.a += f.s * .5 * dt; const x = f.c.x + Math.cos(f.a) * f.r, y = f.c.y + Math.sin(f.a) * f.r * .8;
+    ctx.strokeStyle = 'rgba(80,78,70,.07)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(f.c.x, f.c.y); ctx.lineTo(x, y); ctx.stroke();
+    ctx.fillStyle = f.c.found && f.z > .8 ? 'rgba(212,175,55,.9)' : `rgba(40,38,32,${.25 + f.z * .4})`; ctx.beginPath(); ctx.arc(x, y, 1.2 + f.z * 1.4, 0, 6.28); ctx.fill();
+  });
+
+  // pulses
+  for (let k = pulses.length - 1; k >= 0; k--) {
+    const p = pulses[k]; p.t += dt * p.sp;
+    const t0 = Math.max(0, p.t - .22), steps = 10;
+    for (let s = 0; s < steps; s++) {
+      const ta = t0 + (p.t - t0) * s / steps, tb = t0 + (p.t - t0) * (s + 1) / steps;
+      const [x1, y1] = pt(p, Math.min(1, ta)), [x2, y2] = pt(p, Math.min(1, tb));
+      ctx.strokeStyle = p.color; ctx.globalAlpha = (s + 1) / steps * .9; ctx.lineWidth = 1 + (s / steps) * (p.color === '#D4AF37' ? 4.5 : 3);
+      ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const [hx, hy] = pt(p, Math.min(1, p.t)); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(hx, hy, p.color === '#D4AF37' ? 4.5 : 2.6, 0, 6.28); ctx.fill();
+    if (p.t >= 1) { pulses.splice(k, 1); p.onArrive && p.onArrive(); }
+  }
+
+  // city nodes
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  cities.forEach(c => {
+    if (c.flash > 0) { const fg = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 120 * (1.4 - c.flash)); fg.addColorStop(0, `rgba(212,175,55,${.55 * c.flash})`); fg.addColorStop(1, 'rgba(212,175,55,0)'); ctx.fillStyle = fg; ctx.fillRect(c.x - 200, c.y - 200, 400, 400); }
+    ctx.font = '900 17px "Big Shoulders Display", Impact, sans-serif';
+    const label = c.name.toUpperCase(), w = ctx.measureText(label).width + 30;
+    rr(c.x - w / 2, c.y - 14, w, 28, 8);
+    ctx.fillStyle = c.found ? '#000' : 'rgba(251,250,246,.95)'; ctx.fill();
+    ctx.lineWidth = c.found ? 2 : 1.2; ctx.strokeStyle = c.found ? '#D4AF37' : '#8f8b7f'; ctx.stroke();
+    ctx.fillStyle = c.found ? '#D4AF37' : '#111'; ctx.fillText(label, c.x, c.y + 1);
+  });
+
+  // hub node: LR icon
+  const pulse = (Math.sin(T * 2) + 1) / 2;
+  ctx.strokeStyle = `rgba(215,38,30,${.35 - pulse * .25})`; ctx.lineWidth = 2; rr(hub.x - 50 - pulse * 6, hub.y - 50 - pulse * 6, 100 + pulse * 12, 100 + pulse * 12, 26); ctx.stroke();
+  ctx.fillStyle = '#111'; rr(hub.x - 40, hub.y - 40, 80, 80, 20); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '46px "Titan One", sans-serif'; ctx.fillStyle = '#5a5a5a'; ctx.fillText('L', hub.x - 25 + 2, hub.y + 14 + 2); ctx.fillStyle = '#fff'; ctx.fillText('L', hub.x - 25, hub.y + 14);
+  ctx.font = '40px "Yellowtail", cursive'; ctx.fillStyle = '#D4AF37'; ctx.fillText('R', hub.x + 2, hub.y + 30);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#111'; ctx.font = '900 30px "Big Shoulders Display", Impact, sans-serif'; ctx.fillText('THE REGISTRY', hub.x, hub.y + 70);
+  ctx.font = '400 11px "JetBrains Mono", monospace'; ctx.fillStyle = '#6b6a64'; ctx.fillText('EVERY CARD · EVERY CITY · ON RECORD', hub.x, hub.y + 92);
+
+  // HUD
+  document.getElementById('reg').textContent = (12480 + reg).toLocaleString();
+  logLines.forEach(l => { l.shown = Math.min(l.text.length, l.shown + dt * 38); }); renderLog();
+  if (toastT > 0 && (toastT -= dt) <= 0) toast.classList.remove('show');
+
+  // belt
+  beltX -= dt * 38; belt.style.transform = `translateX(${beltX}px)`;
+  while (belt.children.length && beltX + 64 < -64) { belt.removeChild(belt.firstChild); beltX += 64; }
+  while (belt.children.length < 26) belt.appendChild(makeMini(pickVer(), cities[Math.floor(Math.random() * 10)], false));
+
+  requestAnimationFrame(frame);
+}
+log('PACK', 'Registry online · Tour 01 · 10 cities');
+document.fonts.ready.then(() => requestAnimationFrame(t => { last = t; frame(t); }));
+</script>
+</body>
+</html>
