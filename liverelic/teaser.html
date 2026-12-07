@@ -20,8 +20,8 @@ body { display:flex; align-items:center; justify-content:center; font-family:var
 .logo .lv { font-family:'Titan One',sans-serif; font-size:34px; color:#fff; text-shadow:2px 2px 0 #5a5a5a; letter-spacing:.01em; }
 .logo .relic { font-family:'Yellowtail',cursive; font-size:28px; color:var(--gold); margin:-11px 0 0 26px; }
 .top-right { font-family:var(--mono); font-size:12px; color:#b9b6ab; display:flex; gap:22px; align-items:center; }
-.live { color:var(--red); font-weight:600; display:flex; align-items:center; gap:6px; }
-.live::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--red); animation:blink 1.2s infinite; }
+.live { color:var(--gold); font-weight:600; display:flex; align-items:center; gap:6px; }
+.live::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--gold); animation:blink 1.2s infinite; }
 @keyframes blink { 50% { opacity:.25; } }
 
 .side { position:absolute; left:0; top:76px; bottom:118px; width:210px; border-right:1px solid var(--line); background:var(--panel); padding:18px 16px; z-index:3; }
@@ -30,14 +30,14 @@ body { display:flex; align-items:center; justify-content:center; font-family:var
 .city-row small { font:400 11px var(--mono); color:var(--muted); }
 .city-row .dot { width:10px; height:10px; border-radius:50%; border:1.5px solid #aaa69a; transition:all .4s; }
 .city-row.found .dot { background:#000; border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.25); }
-.city-row.flash { color:var(--red); }
+.city-row.flash { color:#8C6D14; }
 
 canvas { position:absolute; left:210px; top:76px; z-index:1; }
 
 .counter { position:absolute; right:26px; top:94px; z-index:3; text-align:right; }
 .counter .lbl { font:600 11px var(--mono); color:var(--muted); letter-spacing:.08em; }
 .counter .big { font-family:var(--display); font-weight:900; font-size:72px; line-height:.9; }
-.counter .big b { color:var(--red); }
+.counter .big b { color:var(--gold2); }
 .counter .reg { font:400 12px var(--mono); color:var(--muted); margin-top:6px; }
 
 .log { position:absolute; left:226px; bottom:132px; width:560px; z-index:3; background:rgba(251,250,246,.92); border:1px solid var(--line); border-radius:12px; padding:10px 14px; font:400 12.5px/1.7 var(--mono); }
@@ -61,7 +61,7 @@ canvas { position:absolute; left:210px; top:76px; z-index:1; }
 .mini.one .ph { background:#000; box-shadow:inset 0 0 0 2px var(--gold); color:var(--gold); }
 
 .tagline { position:absolute; right:26px; bottom:134px; z-index:3; text-align:right; font-family:var(--display); font-weight:900; font-size:30px; line-height:.95; text-transform:uppercase; }
-.tagline span { color:var(--red); }
+.tagline span { color:var(--gold2); }
 </style>
 </head>
 <body>
@@ -101,7 +101,7 @@ const CITY_NAMES = ['Los Angeles','San Diego','Phoenix','Dallas','Houston','San 
 const cities = CITY_NAMES.map((name, i) => {
   const a = -Math.PI / 2 + i / CITY_NAMES.length * Math.PI * 2 + (i % 2 ? .12 : -.08);
   const rx = 360 + (i % 3) * 18, ry = 196 + (i % 2) * 18;
-  let bx = CX + Math.cos(a) * rx, by = CY + Math.sin(a) * ry; if (bx > W - 340 && by < 200) by = 200;
+  let bx = CX + Math.cos(a) * rx, by = CY + Math.sin(a) * ry; if (bx > W - 340 && by < 200) { by = 185; bx -= 85; }
   return { name, i, bx, by, x: 0, y: 0, ph: Math.random() * 6, found: false, flash: 0 };
 });
 
@@ -130,7 +130,7 @@ const hub = { x: CX, y: CY };
 
 // ---------- log ----------
 const logEl = document.getElementById('log'); const logLines = [];
-const TAGC = { PACK: '#2952CC', TRADE: '#1F8A5B', '1/1': '#D7261E', SELLOUT: '#E8731C' };
+const TAGC = { PACK: '#2952CC', TRADE: '#1F8A5B', '1/1': '#8C6D14', SELLOUT: '#E8731C' };
 function log(tag, text) {
   logLines.forEach(l => l.shown = l.text.length); logLines.push({ tag, text, shown: 0 }); if (logLines.length > 4) logLines.shift();
 }
@@ -206,7 +206,7 @@ function frame(now) {
 
   // hub glow
   let g = ctx.createRadialGradient(hub.x, hub.y, 0, hub.x, hub.y, 190);
-  g.addColorStop(0, 'rgba(215,38,30,.28)'); g.addColorStop(1, 'rgba(215,38,30,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  g.addColorStop(0, 'rgba(212,175,55,.32)'); g.addColorStop(1, 'rgba(212,175,55,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
   // dust
   ctx.fillStyle = 'rgba(60,58,50,.28)';
@@ -253,7 +253,7 @@ function frame(now) {
 
   // hub node: LR icon
   const pulse = (Math.sin(T * 2) + 1) / 2;
-  ctx.strokeStyle = `rgba(215,38,30,${.35 - pulse * .25})`; ctx.lineWidth = 2; rr(hub.x - 50 - pulse * 6, hub.y - 50 - pulse * 6, 100 + pulse * 12, 100 + pulse * 12, 26); ctx.stroke();
+  ctx.strokeStyle = `rgba(168,132,31,${.45 - pulse * .3})`; ctx.lineWidth = 2; rr(hub.x - 50 - pulse * 6, hub.y - 50 - pulse * 6, 100 + pulse * 12, 100 + pulse * 12, 26); ctx.stroke();
   ctx.fillStyle = '#111'; rr(hub.x - 40, hub.y - 40, 80, 80, 20); ctx.fill();
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.font = '46px "Titan One", sans-serif'; ctx.fillStyle = '#5a5a5a'; ctx.fillText('L', hub.x - 25 + 2, hub.y + 14 + 2); ctx.fillStyle = '#fff'; ctx.fillText('L', hub.x - 25, hub.y + 14);
