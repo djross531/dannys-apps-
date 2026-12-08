@@ -1,85 +1,83 @@
 // ---- Settings -------------------------------------------------------------
-// To collect real sign-ups, paste a form endpoint here (for example a free
-// Formspree form: https://formspree.io/f/xxxxxxx). Until then the form only
-// shows a "sign-ups open soon" message and saves nothing.
-const WAITLIST_ENDPOINT = '';
+// The email the "Get in touch" button opens. Until it's set, the contact
+// section shows a reminder instead of a working button.
+const CONTACT_EMAIL = '';
 
-// Example tour for the 1/1 tracker. Replace with real cities and dates once a
-// tour is announced. status: 'found' | 'out' (show happened, 1/1 not found yet)
-// | 'soon' (show hasn't happened yet).
-const TOUR = [
-  { city: 'Los Angeles', venue: 'Example Arena', date: 'Night 1', status: 'found' },
-  { city: 'San Diego',   venue: 'Example Arena', date: 'Night 2', status: 'found' },
-  { city: 'Phoenix',     venue: 'Example Arena', date: 'Night 3', status: 'out' },
-  { city: 'Dallas',      venue: 'Example Arena', date: 'Night 4', status: 'found' },
-  { city: 'Houston',     venue: 'Example Arena', date: 'Night 5', status: 'out' },
-  { city: 'San Antonio', venue: 'Example Arena', date: 'Night 6', status: 'soon' },
-  { city: 'Chicago',     venue: 'Example Arena', date: 'Night 7', status: 'soon' },
-  { city: 'Atlanta',     venue: 'Example Arena', date: 'Night 8', status: 'soon' },
-  { city: 'Miami',       venue: 'Example Arena', date: 'Night 9', status: 'soon' },
-  { city: 'New York',    venue: 'Example Arena', date: 'Night 10', status: 'soon' },
-];
+// Starting values for the economics calculator. These are assumptions to
+// replace with real printer quotes and deal terms.
+const DEFAULTS = { price: 12, packs: 1500, cities: 20, sell: 85, venue: 20, cost: 3.5, rights: 15, mkt: true };
+const MARKETING_BUDGET = 20000; // launch marketing budget from the launch plan
 
-// ---- 1/1 tracker ------------------------------------------------------------
-const LABELS = { found: '1/1 found', out: 'Still out there', soon: 'Show coming up' };
+// ---- Economics calculator ---------------------------------------------------
+const $ = id => document.getElementById(id);
+const money = n => (n < 0 ? '−' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+const money2 = n => '$' + n.toFixed(2);
+const FIELDS = {
+  price:  v => '$' + v,
+  packs:  v => Number(v).toLocaleString('en-US'),
+  cities: v => v,
+  sell:   v => v + '%',
+  venue:  v => v + '%',
+  cost:   v => money2(Number(v)),
+  rights: v => v + '%',
+};
 
-function renderTracker(filter) {
-  const list = document.getElementById('tracker');
-  list.innerHTML = '';
-  TOUR.filter(s => filter === 'all' || (filter === 'out' ? s.status !== 'found' : s.status === filter))
-    .forEach(s => {
-      const li = document.createElement('li');
-      li.innerHTML = `<div><div class="city"></div><div class="date"></div></div><span class="status status-${s.status}"></span>`;
-      li.querySelector('.city').textContent = s.city;
-      li.querySelector('.date').textContent = `${s.venue} · ${s.date}`;
-      li.querySelector('.status').textContent = LABELS[s.status];
-      list.appendChild(li);
-    });
+function calc() {
+  const v = {}; for (const k in FIELDS) { v[k] = Number($(k).value); $(k + '-o').textContent = FIELDS[k](v[k]); }
+  const printed = v.packs * v.cities;
+  const sold = Math.round(printed * v.sell / 100);
+  const gross = sold * v.price;
+  const venue = gross * v.venue / 100;
+  const rights = gross * v.rights / 100;
+  const prod = printed * v.cost;
+  const mkt = $('mkt').checked ? MARKETING_BUDGET : 0;
+  const lr = gross - venue - rights - prod - mkt;
+
+  $('o-gross').textContent = money(gross);
+  $('o-packs').textContent = `${sold.toLocaleString('en-US')} packs sold of ${printed.toLocaleString('en-US')} printed`;
+  $('o-rights').textContent = money(rights);
+  $('o-rights-city').textContent = `about ${money(rights / v.cities)} per city`;
+  $('l-gross').textContent = money(gross);
+  $('l-venue').textContent = money(-venue);
+  $('l-rights').textContent = money(-rights);
+  $('l-prod').textContent = money(-prod);
+  $('l-mkt').textContent = mkt ? money(-mkt) : '$0';
+  $('l-lr').textContent = money(lr);
+  $('l-lr').classList.toggle('neg', lr < 0);
+
+  // where one sold pack's money goes (production spread over packs actually sold)
+  const per = [
+    { k: 'Venue and merch', v: venue / Math.max(sold, 1), c: '#cfcfca' },
+    { k: 'Artist and label', v: rights / Math.max(sold, 1), c: '#D4AF37' },
+    { k: 'Production', v: prod / Math.max(sold, 1), c: '#6b6a64' },
+    { k: 'Marketing', v: mkt / Math.max(sold, 1), c: '#a9a69c' },
+  ];
+  const rest = v.price - per.reduce((s, p) => s + p.v, 0);
+  per.push({ k: 'LiveRelic', v: Math.max(rest, 0), c: '#111' });
+  const total = per.reduce((s, p) => s + p.v, 0) || 1;
+  $('split').innerHTML = per.map(p => `<span style="flex:${p.v / total};background:${p.c}"></span>`).join('');
+  $('legend').innerHTML = per.map(p => `<li><i style="background:${p.c}"></i>${p.k} <b>${money2(p.v)}</b></li>`).join('')
+    + (rest < 0 ? `<li class="warn">Costs exceed the pack price by ${money2(-rest)}</li>` : '');
+}
+function reset() { for (const k in FIELDS) $(k).value = DEFAULTS[k]; $('mkt').checked = DEFAULTS.mkt; calc(); }
+$('calc').addEventListener('input', calc);
+$('reset').addEventListener('click', reset);
+calc();
+
+// ---- Contact ----------------------------------------------------------------
+if (CONTACT_EMAIL) {
+  $('contact-btn').href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('LiveRelic tour collection');
+  $('contact-line').textContent = CONTACT_EMAIL;
+} else {
+  $('contact-btn').hidden = true;
+  $('contact-line').textContent = '[Add your contact email in script.js]';
 }
 
-document.getElementById('found').textContent = TOUR.filter(s => s.status === 'found').length;
-document.getElementById('total').textContent = TOUR.length;
-renderTracker('all');
+// ---- Reading progress bar -----------------------------------------------------
+const bar = $('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement.scrollHeight - innerHeight;
+  bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
+}, { passive: true });
 
-document.querySelectorAll('.filter').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter').forEach(b => { b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); });
-    btn.classList.add('is-on');
-    btn.setAttribute('aria-pressed', 'true');
-    renderTracker(btn.dataset.filter);
-  });
-});
-
-// ---- Waitlist form ----------------------------------------------------------
-const form = document.getElementById('waitlist-form');
-const msg = document.getElementById('form-msg');
-
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  const email = form.email.value.trim();
-  msg.classList.remove('err');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    msg.textContent = 'Please enter a valid email address.';
-    msg.classList.add('err');
-    return;
-  }
-  if (!WAITLIST_ENDPOINT) {
-    msg.textContent = 'Sign-ups open soon. Check back here for the first announcement.';
-    return;
-  }
-  try {
-    const res = await fetch(WAITLIST_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ email, role: form.role.value }),
-    });
-    if (!res.ok) throw new Error(res.status);
-    form.reset();
-    msg.textContent = 'You’re on the list. We’ll be in touch before the first drop.';
-  } catch {
-    msg.textContent = 'Something went wrong. Please try again in a moment.';
-    msg.classList.add('err');
-  }
-});
-
-document.getElementById('year').textContent = new Date().getFullYear();
+$('year').textContent = new Date().getFullYear();
