@@ -143,42 +143,43 @@
   <section id="economics" class="section">
     <div class="wrap">
       <p class="eyebrow">05 · Economics</p>
-      <h2>What one tour can earn</h2>
-      <p class="section-lede">Move the sliders to model a tour. Every starting value is an assumption to replace with real quotes and deal terms, not a forecast.</p>
+      <h2>What a tour costs and sells</h2>
+      <p class="section-lede">Move the sliders to size a tour. The first tour includes building the setup; every tour after that reuses it.</p>
 
       <div class="calc">
-        <form class="calc-inputs" id="calc" aria-label="Tour assumptions">
-          <div class="field"><label for="price">Pack price</label><output for="price" id="price-o"></output><input type="range" id="price" min="5" max="30" step="1" value="12"></div>
-          <div class="field"><label for="packs">Packs printed per city</label><output for="packs" id="packs-o"></output><input type="range" id="packs" min="250" max="5000" step="250" value="1500"></div>
-          <div class="field"><label for="cities">Cities on the tour</label><output for="cities" id="cities-o"></output><input type="range" id="cities" min="5" max="60" step="1" value="20"></div>
-          <div class="field"><label for="sell">Sell-through</label><output for="sell" id="sell-o"></output><input type="range" id="sell" min="40" max="100" step="5" value="85"></div>
-          <div class="field"><label for="venue">Venue and merch cut</label><output for="venue" id="venue-o"></output><input type="range" id="venue" min="0" max="40" step="1" value="20"></div>
-          <div class="field"><label for="cost">Cost per pack <small>(card, one-touch, pouch, shipping)</small></label><output for="cost" id="cost-o"></output><input type="range" id="cost" min="1" max="8" step=".25" value="3.5"></div>
-          <div class="field"><label for="rights">Artist and label share <small>(of gross)</small></label><output for="rights" id="rights-o"></output><input type="range" id="rights" min="0" max="40" step="1" value="15"></div>
-          <label class="check"><input type="checkbox" id="mkt" checked> Include the $20,000 launch marketing budget</label>
-          <button type="button" class="text-btn" id="reset">Reset to starting values</button>
+        <form class="calc-inputs" id="calc" aria-label="Tour size">
+          <div class="field"><label for="shows">Number of shows</label><output for="shows" id="shows-o">30</output><input type="range" id="shows" min="10" max="50" step="1" value="30"></div>
+          <div class="field"><label for="packs">Packs per show</label><output for="packs" id="packs-o">1,000</output><input type="range" id="packs" min="500" max="2000" step="250" value="1000"></div>
+          <p class="assume">$15 per pack · every show sells out</p>
+          <button type="button" class="text-btn" id="reset">Reset to 30 shows, 1,000 packs</button>
         </form>
 
         <div class="calc-out" aria-live="polite">
-          <div class="big-out">
-            <div><span class="k">Gross sales, whole tour</span><b id="o-gross"></b><small id="o-packs"></small></div>
-            <div class="hl"><span class="k">Artist and label earn</span><b id="o-rights"></b><small id="o-rights-city"></small></div>
+          <div class="tour-block tour-first">
+            <h3>First tour</h3>
+            <div class="pair">
+              <div><span class="k">Cost of the first tour</span><b id="o-first-cost">$149,000</b></div>
+              <div><span class="k">Gross sales</span><b id="o-gross">$450,000</b><small>before revenue share and venue fees</small></div>
+            </div>
+            <p class="packs-line" id="o-packs">30,000 packs</p>
           </div>
-          <h3 class="split-title">Where each pack’s money goes</h3>
-          <div class="split" id="split" role="img" aria-label="Share of each pack's price"></div>
-          <ul class="legend" id="legend"></ul>
-          <table class="ledger">
-            <tbody>
-              <tr><th scope="row">Gross sales</th><td id="l-gross"></td></tr>
-              <tr><th scope="row">Venue and merch cut</th><td id="l-venue"></td></tr>
-              <tr><th scope="row">Artist and label share</th><td id="l-rights"></td></tr>
-              <tr><th scope="row">Production, all packs printed</th><td id="l-prod"></td></tr>
-              <tr><th scope="row">Launch marketing</th><td id="l-mkt"></td></tr>
-              <tr class="total"><th scope="row">LiveRelic margin</th><td id="l-lr"></td></tr>
-            </tbody>
-          </table>
+          <div class="tour-block">
+            <h3>Each tour after that <small>setup is already built</small></h3>
+            <div class="pair">
+              <div><span class="k">Cost</span><b id="o-later-cost">$133,000</b></div>
+              <div><span class="k">Gross sales</span><b id="o-later-gross">$450,000</b></div>
+            </div>
+          </div>
+          <div class="tour-block">
+            <h3>First four tours</h3>
+            <div class="pair">
+              <div><span class="k">Total cost</span><b id="o-four-cost">$548,000</b></div>
+              <div><span class="k">Total gross sales</span><b id="o-four-gross">$1.8M</b></div>
+            </div>
+          </div>
         </div>
       </div>
+      <p class="fine">Figures are planning estimates. Revenue share, venue fees and processing are paid out of sales.</p>
 
       <div class="econ-notes">
         <div><h3>No inventory risk for the label</h3><p>LiveRelic designs, prints, ships and reconciles every pack. Deal structure is flexible: license fee, revenue share, or both.</p></div>
@@ -308,7 +309,7 @@
       <p class="eyebrow eyebrow-dark">11 · For labels</p>
       <h2>What your roster gets</h2>
       <div class="label-grid">
-        <div><h3>New revenue every tour</h3><p>A share of every pack, at every stop, with no inventory to fund or manage.</p></div>
+        <div><h3>New revenue every tour</h3><p>Revenue from every pack, at every stop, with no inventory to fund or manage.</p></div>
         <div><h3>A small ask</h3><p>The only firm request is one signed 1/1 per city. Promotion is optional.</p></div>
         <div><h3>Full approval</h3><p>Your team approves every image, card and line of copy before anything prints.</p></div>
         <div><h3>Know your superfans</h3><p>Registered cards show who collects, where they live, and which cities trade most.</p></div>

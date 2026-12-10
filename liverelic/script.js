@@ -3,65 +3,43 @@
 // section shows a reminder instead of a working button.
 const CONTACT_EMAIL = '';
 
-// Starting values for the economics calculator. These are assumptions to
-// replace with real printer quotes and deal terms.
-const DEFAULTS = { price: 12, packs: 1500, cities: 20, sell: 85, venue: 20, cost: 3.5, rights: 15, mkt: true };
-const MARKETING_BUDGET = 20000; // launch marketing budget from the launch plan
+// Economics: tour size sliders. Fixed planning assumptions live here.
+const DEFAULTS = { shows: 30, packs: 1000 };
+const PACK_PRICE = 15;          // every show sells out
+const COST_PER_PACK = 3.40;
+const FIRST_TOUR_SETUP = 47000;
+const LATER_TOUR_SETUP = 31000;
 
-// ---- Economics calculator ---------------------------------------------------
+// ---- Economics ----------------------------------------------------------------
 const $ = id => document.getElementById(id);
-const money = n => (n < 0 ? '−' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
-const money2 = n => '$' + n.toFixed(2);
-const FIELDS = {
-  price:  v => '$' + v,
-  packs:  v => Number(v).toLocaleString('en-US'),
-  cities: v => v,
-  sell:   v => v + '%',
-  venue:  v => v + '%',
-  cost:   v => money2(Number(v)),
-  rights: v => v + '%',
-};
+const num = n => Math.round(n).toLocaleString('en-US');
+function money(n) {
+  if (n >= 1e6) return '$' + (Math.round(n / 1e4) / 100).toString() + 'M'; // e.g. $1.8M, $2.25M
+  return '$' + num(n);
+}
 
 function calc() {
-  const v = {}; for (const k in FIELDS) { v[k] = Number($(k).value); $(k + '-o').textContent = FIELDS[k](v[k]); }
-  const printed = v.packs * v.cities;
-  const sold = Math.round(printed * v.sell / 100);
-  const gross = sold * v.price;
-  const venue = gross * v.venue / 100;
-  const rights = gross * v.rights / 100;
-  const prod = printed * v.cost;
-  const mkt = $('mkt').checked ? MARKETING_BUDGET : 0;
-  const lr = gross - venue - rights - prod - mkt;
+  const shows = Number($('shows').value), perShow = Number($('packs').value);
+  $('shows-o').textContent = num(shows);
+  $('packs-o').textContent = num(perShow);
 
-  $('o-gross').textContent = money(gross);
-  $('o-packs').textContent = `${sold.toLocaleString('en-US')} packs sold of ${printed.toLocaleString('en-US')} printed`;
-  $('o-rights').textContent = money(rights);
-  $('o-rights-city').textContent = `about ${money(rights / v.cities)} per city`;
-  $('l-gross').textContent = money(gross);
-  $('l-venue').textContent = money(-venue);
-  $('l-rights').textContent = money(-rights);
-  $('l-prod').textContent = money(-prod);
-  $('l-mkt').textContent = mkt ? money(-mkt) : '$0';
-  $('l-lr').textContent = money(lr);
-  $('l-lr').classList.toggle('neg', lr < 0);
+  const packs = shows * perShow;
+  const grossSales = packs * PACK_PRICE;
+  const firstTourCost = packs * COST_PER_PACK + FIRST_TOUR_SETUP;
+  const laterTourCost = packs * COST_PER_PACK + LATER_TOUR_SETUP;
+  const fourTourCost = firstTourCost + 3 * laterTourCost;
+  const fourTourGross = grossSales * 4;
 
-  // where one sold pack's money goes (production spread over packs actually sold)
-  const per = [
-    { k: 'Venue and merch', v: venue / Math.max(sold, 1), c: '#cfcfca' },
-    { k: 'Artist and label', v: rights / Math.max(sold, 1), c: '#D4AF37' },
-    { k: 'Production', v: prod / Math.max(sold, 1), c: '#6b6a64' },
-    { k: 'Marketing', v: mkt / Math.max(sold, 1), c: '#a9a69c' },
-  ];
-  const rest = v.price - per.reduce((s, p) => s + p.v, 0);
-  per.push({ k: 'LiveRelic', v: Math.max(rest, 0), c: '#111' });
-  const total = per.reduce((s, p) => s + p.v, 0) || 1;
-  $('split').innerHTML = per.map(p => `<span style="flex:${p.v / total};background:${p.c}"></span>`).join('');
-  $('legend').innerHTML = per.map(p => `<li><i style="background:${p.c}"></i>${p.k} <b>${money2(p.v)}</b></li>`).join('')
-    + (rest < 0 ? `<li class="warn">Costs exceed the pack price by ${money2(-rest)}</li>` : '');
+  $('o-packs').textContent = num(packs) + ' packs';
+  $('o-first-cost').textContent = money(firstTourCost);
+  $('o-gross').textContent = money(grossSales);
+  $('o-later-cost').textContent = money(laterTourCost);
+  $('o-later-gross').textContent = money(grossSales);
+  $('o-four-cost').textContent = money(fourTourCost);
+  $('o-four-gross').textContent = money(fourTourGross);
 }
-function reset() { for (const k in FIELDS) $(k).value = DEFAULTS[k]; $('mkt').checked = DEFAULTS.mkt; calc(); }
 $('calc').addEventListener('input', calc);
-$('reset').addEventListener('click', reset);
+$('reset').addEventListener('click', () => { $('shows').value = DEFAULTS.shows; $('packs').value = DEFAULTS.packs; calc(); });
 calc();
 
 // ---- Contact ----------------------------------------------------------------
